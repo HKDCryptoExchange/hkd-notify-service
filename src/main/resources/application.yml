@@ -1,0 +1,121 @@
+spring:
+  application:
+    name: hkd-notify-service
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+      config:
+        server-addr: ${NACOS_SERVER:localhost:8848}
+        file-extension: yml
+        namespace: ${NACOS_NAMESPACE:public}
+        group: DEFAULT_GROUP
+
+  # DataSource
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:hkd_notify}?useUnicode=true&characterEncoding=utf-8&useSSL=false
+    username: ${DB_USERNAME:hkd_user}
+    password: ${DB_PASSWORD:hkd_password}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # Redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:hkd_redis_2024}
+      database: ${REDIS_DB:0}
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: -1ms
+
+# RocketMQ
+rocketmq:
+  name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+  producer:
+    group: notify-producer-group
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+
+# SendGrid (Email)
+sendgrid:
+  api-key: ${SENDGRID_API_KEY:your_sendgrid_api_key}
+  from-email: ${SENDGRID_FROM_EMAIL:noreply@hkd-exchange.com}
+  from-name: ${SENDGRID_FROM_NAME:HKD Exchange}
+
+# Twilio (SMS)
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID:your_twilio_account_sid}
+  auth-token: ${TWILIO_AUTH_TOKEN:your_twilio_auth_token}
+  from-number: ${TWILIO_FROM_NUMBER:+1234567890}
+
+# Firebase (Push Notification)
+firebase:
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:classpath:firebase-credentials.json}
+
+# MyBatis Plus
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.hkd.notify.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Server
+server:
+  port: ${SERVER_PORT:8009}
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+
+# Management
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.hkd.notify: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/hkd-notify.log
